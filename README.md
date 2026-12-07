@@ -2,6 +2,15 @@
 
 A small, thread-safe, in-memory Java library that keeps the scores of matches in progress.
 
+## Modules
+
+| Module | Contents |
+|---|---|
+| `scoreboard-core` | The library: plain Java 25, no runtime dependencies |
+| `scoreboard-rest` | A Spring Boot REST API on top of the library (see [REST API](#rest-api)) |
+
+The library does not depend on Spring; the REST module is one of its clients.
+
 ## Requirements and build
 
 JDK 25. Maven is not needed — the project ships with the Maven Wrapper.
@@ -30,6 +39,31 @@ scoreboard.finishMatch(match);
 | `updateScore(id, home, away, sequenceNumber)` | Sets the score only if the sequence number is higher than the last one; returns whether it was applied |
 | `finishMatch(id)` | Removes the match |
 | `getSummary()` | Matches in progress by total score (descending); ties: most recently started first |
+| `getGoalsScoredBy(team)` | Goals of the team in its match in progress; `TeamNotPlayingException` if it is not playing |
+
+## REST API
+
+```bash
+./mvnw -pl scoreboard-rest -am package
+java -jar scoreboard-rest/target/scoreboard-rest-1.1.0-SNAPSHOT.jar
+```
+
+| Request | Body | Response |
+|---|---|---|
+| `POST /matches` | `{"homeTeam":"Mexico","awayTeam":"Canada"}` | `201`, `Location: /matches/{id}`, the match |
+| `PUT /matches/{id}/score` | `{"homeScore":0,"awayScore":5}`, optional `"sequenceNumber":7` | `200`, `{"applied":true}` (`false` for a stale sequence number) |
+| `DELETE /matches/{id}` | — | `204` |
+| `GET /matches` | — | `200`, the ordered summary |
+| `GET /teams/{name}/goals` | — | `200`, `{"team":"Canada","goals":5}` |
+
+Errors are returned as RFC 9457 problem details: `400` for an invalid request (missing field, blank name, negative
+score, malformed id), `404` for an unknown match or a team that is not playing, `409` for a team already playing.
+
+`PUT` fits the absolute, idempotent score update (D2); `DELETE` fits finishing, which removes the match (D7).
+The HTTP layer only checks that required fields are present; all domain rules stay in the library.
+
+Limitations: the state lives in the memory of one instance — a restart clears it, and several instances behind a load
+balancer would each have their own scoreboard. Authentication and API versioning are out of scope.
 
 ## Assumptions
 

@@ -2,6 +2,7 @@ package io.github.tomaszfranczak.scoreboard.internal;
 
 import io.github.tomaszfranczak.scoreboard.Scoreboard;
 import io.github.tomaszfranczak.scoreboard.exception.MatchNotFoundException;
+import io.github.tomaszfranczak.scoreboard.exception.TeamNotPlayingException;
 import io.github.tomaszfranczak.scoreboard.model.Match;
 import io.github.tomaszfranczak.scoreboard.model.MatchId;
 
@@ -15,6 +16,15 @@ public final class LiveScoreboard implements Scoreboard {
     @Override
     public List<Match> getSummary() {
         return state.summary();
+    }
+
+    @Override
+    public int getGoalsScoredBy(String team) {
+        MatchValidator.validateTeamName(team);
+        String normalizedTeam = TeamNames.normalize(team);
+
+        return state.goalsScoredBy(normalizedTeam)
+                .orElseThrow(() -> new TeamNotPlayingException(normalizedTeam));
     }
 
     @Override

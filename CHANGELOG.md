@@ -15,6 +15,10 @@ Between releases the version is a `-SNAPSHOT` of the next planned release; the f
 
 ### Added
 
+- `scoreboard-rest` module: a Spring Boot REST API exposing all scoreboard operations, with errors as RFC 9457
+  problem details. The library moved to the `scoreboard-core` module and still has no runtime dependencies.
+- `Scoreboard.getGoalsScoredBy(team)` returning the goals of a team in its match in progress; throws
+  `TeamNotPlayingException` when the team is not playing.
 - `Scoreboard.updateScore(matchId, homeScore, awayScore, sequenceNumber)` applying a score only if its sequence number
   is higher than the last one applied to that match; returns `false` for stale or duplicate messages, so scores from an
   out-of-order feed can never go back. The update without a sequence number acts as a manual correction.

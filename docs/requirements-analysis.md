@@ -110,6 +110,7 @@ a scoreboard is read-heavy, which led to copy-on-write. I also asked about per-m
 | Invalid value (blank name, negative score or sequence number, same team twice) | `IllegalArgumentException` |
 | Unknown or finished match | `MatchNotFoundException` |
 | Team already playing | `TeamAlreadyPlayingException` |
+| Team not playing (goals query) | `TeamNotPlayingException` |
 
 Domain exceptions are unchecked: callers cannot recover at every call site. `Match` and `MatchId` validate themselves
 too, so no invalid instance can exist; the non-negative score rule is therefore checked twice on purpose — once before
@@ -153,6 +154,15 @@ feed term "sequence number".*
 - `module-info.java` exports only the API packages.
 - A client can construct a `MatchId` (record constructors are public), but it never matches a started match.
 - No runtime dependencies.
+
+### D10. Goals scored by a team
+
+`int getGoalsScoredBy(String team)` returns the goals of the team in its match in progress (home or away score).
+Finished matches are not kept (D7), so the question is always about the current match. The team name is normalised
+and compared as in D5. A team not playing throws `TeamNotPlayingException`: asking about it is a caller error, like an
+unknown `MatchId`, so an `OptionalInt` return was not chosen. The query reads one `volatile` snapshot and takes no lock.
+
+This operation is kept on a separate branch: the specification allows exactly one additional operation (D8).
 
 ## Assumptions
 

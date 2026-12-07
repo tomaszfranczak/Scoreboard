@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 final class ScoreboardState {
 
@@ -33,6 +34,14 @@ final class ScoreboardState {
         return matches.values().stream()
                 .map(StartedMatch::match)
                 .anyMatch(match -> plays(match, team));
+    }
+
+    OptionalInt goalsScoredBy(String team) {
+        return matches.values().stream()
+                .map(StartedMatch::match)
+                .filter(match -> plays(match, team))
+                .mapToInt(match -> goalsOf(match, team))
+                .findFirst();
     }
 
     boolean isNewerSequenceNumber(MatchId matchId, long sequenceNumber) {
@@ -69,5 +78,9 @@ final class ScoreboardState {
 
     private static boolean plays(Match match, String team) {
         return TeamNames.same(match.homeTeam(), team) || TeamNames.same(match.awayTeam(), team);
+    }
+
+    private static int goalsOf(Match match, String team) {
+        return TeamNames.same(match.homeTeam(), team) ? match.homeScore() : match.awayScore();
     }
 }

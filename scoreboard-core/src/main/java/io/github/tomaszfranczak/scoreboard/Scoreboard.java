@@ -21,4 +21,6 @@ public interface Scoreboard {
     void finishMatch(MatchId matchId);
 
     List<Match> getSummary();
+
+    int getGoalsScoredBy(String team);
 }

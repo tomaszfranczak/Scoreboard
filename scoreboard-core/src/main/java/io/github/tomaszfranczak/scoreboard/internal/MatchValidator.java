@@ -10,6 +10,7 @@ final class MatchValidator {
 
     private static final String HOME_TEAM = "homeTeam";
     private static final String AWAY_TEAM = "awayTeam";
+    private static final String TEAM = "team";
     private static final String MATCH_ID = "matchId";
     private static final String HOME_SCORE = "homeScore";
     private static final String AWAY_SCORE = "awayScore";
@@ -35,6 +36,10 @@ final class MatchValidator {
     static void validateSequencedScoreUpdate(MatchId matchId, int homeScore, int awayScore, long sequenceNumber) {
         validateScoreUpdate(matchId, homeScore, awayScore);
         requireNonNegative(sequenceNumber, SEQUENCE_NUMBER);
+    }
+
+    static void validateTeamName(String team) {
+        requireNotBlank(team, TEAM);
     }
 
     static void validateTeamNames(String homeTeam, String awayTeam) {

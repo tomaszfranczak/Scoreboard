@@ -7,6 +7,10 @@ Working context for AI assistants on this repository.
 A simple Java 25 library: a Live Football World Cup Scoreboard. In memory, no frameworks,
 no runtime dependencies.
 
+Modules: `scoreboard-core` (the library — the rules below apply to it) and `scoreboard-rest` (a Spring Boot REST API
+using the library). Spring and other frameworks are allowed only in `scoreboard-rest`; domain rules stay in the
+library, the REST layer only maps HTTP to library calls and exceptions to problem details.
+
 ## Source of truth
 
 - [docs/requirements-analysis.md](docs/requirements-analysis.md) — all design decisions (D1–D9).
